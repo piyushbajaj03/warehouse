@@ -1,0 +1,37 @@
+pipeline {
+  agent any
+
+  stages {
+
+    stage('Build') {
+      steps {
+        dir('java-assignment') {
+          sh 'sed -i "s/\\r$//" mvnw && chmod +x mvnw'
+          sh './mvnw -B clean package -DskipTests'
+        }
+      }
+    }
+
+    stage('Docker Build') {
+      steps {
+        dir('java-assignment') {
+          sh 'docker build -f src/main/docker/Dockerfile.jvm -t warehouse-app:latest .'
+        }
+      }
+    }
+
+    stage('Deploy') {
+      steps {
+        sh 'docker rm -f warehouse-app || true'
+        sh '''
+          docker run -d --name warehouse-app -p 8081:8080 \
+            --add-host=host.docker.internal:host-gateway \
+            -e _PROD_QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://host.docker.internal:5432/quarkus_test \
+            -e _PROD_QUARKUS_DATASOURCE_USERNAME=quarkus \
+            -e _PROD_QUARKUS_DATASOURCE_PASSWORD=quarkus_test \
+            warehouse-app:latest
+        '''
+      }
+    }
+  }
+}
