@@ -52,6 +52,11 @@ public class WarehouseResourceImpl implements WarehouseResource {
   public void archiveAWarehouseUnitByID(String id) {
     // TODO Auto-generated method stub
     DbWarehouse entity = findActiveById(id);
+    warehouseRepository.getEntityManager()
+            .createNativeQuery("delete from store_fulfilment where warehouseBusinessUnitCode = :bu")
+            .setParameter("bu", entity.businessUnitCode)
+            .executeUpdate();
+
     execute(() -> archiveWarehouseOperation.archive(entity.toWarehouse()));
     //throw new UnsupportedOperationException("Unimplemented method 'archiveAWarehouseUnitByID'");
   }
@@ -90,7 +95,7 @@ public class WarehouseResourceImpl implements WarehouseResource {
 
   private DbWarehouse findActiveByBusinessUnitCode(String businessUnitCode) {
     DbWarehouse entity = warehouseRepository
-            .find("businessUnitCode = ?1", businessUnitCode)
+            .find("businessUnitCode = ?1 and archivedAt is null", businessUnitCode)
             .firstResult();
     if (entity == null) {
       throw new WebApplicationException("Warehouse " + businessUnitCode + " not found", 404);

@@ -88,6 +88,12 @@ public class ProductResource {
     if (entity == null) {
       throw new WebApplicationException("Product with id of " + id + " does not exist.", 404);
     }
+
+    productRepository.getEntityManager()
+            .createNativeQuery("delete from store_fulfilment where productId = :id")
+            .setParameter("id", id)
+            .executeUpdate();
+
     productRepository.delete(entity);
     return Response.status(204).build();
   }

@@ -64,7 +64,7 @@ Confirm that the stock of the new warehouse matches the stock of the previous wa
 
 ## BONUS task (nice to have)
 
-Implement the feature of associating `Warehouses` as fullfilment units of certain `Products` to determined `Stores`.
+``Implement the feature of associating `Warehouses` as fullfilment units of certain `Products` to determined `Stores`.
 
 Constraints:
 
@@ -72,4 +72,4 @@ Constraints:
 
 2. Each `Store` can be fulfilled by a maximum of 3 different `Warehouses`
 
-3. Each `Warehouse` can store maximally 5 types of `Products`
+3. Each `Warehouse` can store maximally 5 types of `Products```

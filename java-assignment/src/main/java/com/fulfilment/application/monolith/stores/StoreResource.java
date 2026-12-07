@@ -32,6 +32,8 @@ public class StoreResource {
 
   @Inject LegacyStoreManagerGateway legacyStoreManagerGateway;
 
+  @Inject StoreFulfilmentValidator fulfilmentValidator;
+
   @Inject
   TransactionSynchronizationRegistry  transactionSynchronizationRegistry;
 
@@ -59,6 +61,10 @@ public class StoreResource {
       throw new WebApplicationException("Id was invalidly set on request.", 422);
     }
 
+    if (store.fulfilments != null) {
+      fulfilmentValidator.validate(null, store.fulfilments);
+    }
+
     store.persist();
     runAfterCommit(()-> legacyStoreManagerGateway.createStoreOnLegacySystem(store));
     return Response.ok(store).status(201).build();
@@ -78,6 +84,15 @@ public class StoreResource {
       throw new WebApplicationException("Store with id of " + id + " does not exist.", 404);
     }
 
+    if (updatedStore.fulfilments != null) {
+      fulfilmentValidator.validate(id, updatedStore.fulfilments);
+      if (entity.fulfilments == null) {
+        entity.fulfilments = new java.util.ArrayList<>();
+      }
+      entity.fulfilments.clear();
+      entity.fulfilments.addAll(updatedStore.fulfilments);
+    }
+
     entity.name = updatedStore.name;
     entity.quantityProductsInStock = updatedStore.quantityProductsInStock;
 
@@ -94,17 +109,28 @@ public class StoreResource {
       throw new WebApplicationException("Store Name was not set on request.", 422);
     }
 
+
+
     Store entity = Store.findById(id);
 
     if (entity == null) {
       throw new WebApplicationException("Store with id of " + id + " does not exist.", 404);
     }
 
-    if (entity.name != null) {
+    if (updatedStore.fulfilments != null) {                // key sent → validate + replace
+      fulfilmentValidator.validate(id, updatedStore.fulfilments);
+      if (entity.fulfilments == null) {
+        entity.fulfilments = new java.util.ArrayList<>();
+      }
+      entity.fulfilments.clear();
+      entity.fulfilments.addAll(updatedStore.fulfilments);
+    }
+
+    if (updatedStore.name != null) {
       entity.name = updatedStore.name;
     }
 
-    if (entity.quantityProductsInStock != 0) {
+    if (updatedStore.quantityProductsInStock != 0) {
       entity.quantityProductsInStock = updatedStore.quantityProductsInStock;
     }
 
